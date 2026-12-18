@@ -1,53 +1,42 @@
-import Table from '../atoms/table'
-import styles from './tableview.module.css'
-import { serializeCSV, serializeTSV } from '@/service/serialize_records'
-import download from '@/service/download'
+import { useState } from 'react';
+import Table, { type TableCell } from '../atoms/table';
+import ErrorMessage from '../atoms/errormessage';
+import styles from './tableview.module.css';
+import { serializeCSV, serializeTSV } from '@/service/serialize_records';
+import download from '@/service/download';
 
 type Props = {
   revision: string,
-  records: any[][],
+  records: TableCell[][],
   heads?: string[],
   dlprefix?: string,
   dl?: boolean,
-  onClick?: (index: number) => void // recordsのインデックス番号を返す
+  onClick?: (index: number) => void,
 }
 
-/**
- * RDBから取得したレコードなどを表示するのに特化したビュワー
- * @param param0
- * @returns
- */
 export function TableView({onClick, revision, records, dl = true, dlprefix = 'download', heads}: Props) {
+  const [copyError, setCopyError] = useState('');
 
-  const copyClipBoard = async () => {
-    await navigator.clipboard.writeText(serializeCSV(records))
-  }
-
-  const downloadTSV = async () => {
-    download(dlprefix, serializeTSV(records), 'tsv')
-  }
-
-  const downloadCSV = async () => {
-    download(dlprefix, serializeCSV(records), 'csv')
-  }
+  const copyClipboard = async () => {
+    setCopyError('');
+    try {
+      await navigator.clipboard.writeText(serializeCSV(records));
+    } catch {
+      setCopyError('クリップボードにコピーできませんでした。');
+    }
+  };
 
   return (
     <>
-      {dl && <div className={styles['download-menu']}>
-        <div
-          className={styles['download-button']}
-          onClick={copyClipBoard}
-          >クリップボードにコピー</div>
-        <div
-          className={styles['download-button']}
-          onClick={downloadTSV}
-          >TSVでダウンロード</div>
-        <div
-          className={styles['download-button']}
-          onClick={downloadCSV}
-          >CSVでダウンロード</div>
-      </div>}
-      <Table onClick={onClick} heads={heads} revision={revision} records={records}></Table>
+      {dl && (
+        <div className={styles['download-menu']}>
+          <button className={styles['download-button']} type="button" onClick={copyClipboard}>クリップボードにコピー</button>
+          <button className={styles['download-button']} type="button" onClick={() => download(dlprefix, serializeTSV(records), 'tsv')}>TSVでダウンロード</button>
+          <button className={styles['download-button']} type="button" onClick={() => download(dlprefix, serializeCSV(records), 'csv')}>CSVでダウンロード</button>
+        </div>
+      )}
+      {dl && copyError && <ErrorMessage>{copyError}</ErrorMessage>}
+      <Table onClick={onClick} heads={heads} revision={revision} records={records} />
     </>
   );
 }

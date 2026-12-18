@@ -1,28 +1,32 @@
-import { useState } from "react"
-import Button from "../atoms/button"
 import styles from './inputSingleWait.module.css'
 import ErrorMessage from "../atoms/errormessage"
+import Button from "../atoms/button"
 
 type Props = {
-  revision: string,
+  value: string,
   onChange: (value: string) => void,
-  defaultValue?: string,
+  onRun: () => void,
+  disabled: boolean,
   errorMessage?: string,
 }
 
-export function InputWait({errorMessage, revision, onChange, defaultValue}: Props) {
-  const [value, setValue] = useState(defaultValue)
+export function InputWait({errorMessage, value, onChange, onRun, disabled}: Props) {
   return (
-  <div className={styles.main}>
-    <textarea
-      key={revision}
-      defaultValue={defaultValue}
-      className={styles.textarea}
-      onChange={e => setValue(e.target.value)} />
-    <div>
-      <Button
-        onClick={e => {if(value) onChange(value)}}>実行</Button>
-    </div>
-    {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
-  </div>)
+    <form className={styles.main} onSubmit={event => {
+      event.preventDefault();
+      onRun();
+    }}>
+      <textarea
+        aria-label="SQLクエリ"
+        value={value}
+        disabled={disabled}
+        className={styles.textarea}
+        onChange={event => onChange(event.target.value)}
+      />
+      <div>
+        <Button type="submit" disabled={disabled || !value.trim()}>実行</Button>
+      </div>
+      {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
+    </form>
+  );
 }

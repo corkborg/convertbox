@@ -4,26 +4,23 @@ import InputSingle from "../atoms/inputSingle";
 import Box from "../organisms/box";
 import Pipeline from "./pipeline";
 import yaml from 'yaml'
+import ErrorMessage from '../atoms/errormessage';
 import IndentRadioMenu from "../molecules/indent-radiomenu";
-import useStateRev from "@/utils/useStateRevision";
+
 
 export default function YAMLtoJSONPipeline() {
 
   const [input, setInput] = useState("");
 
-  const [indent, setIndent, indentRevision] = useStateRev<any>('  ');
+  const [indent, setIndent] = useState('  ');
 
-  let output = ""
-  if(input) {
+  let output = "";
+  let error = "";
+  if (input) {
     try {
-      const obj = yaml.parse(input)
-      output = JSON.stringify(obj, null, indent)
-    } catch(e) {
-      if (e instanceof SyntaxError) {
-        output = e.message
-      } else {
-        output = 'UNKNOWN ERROR'
-      }
+      output = JSON.stringify(yaml.parse(input), null, indent);
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : String(cause);
     }
   }
 
@@ -31,14 +28,15 @@ export default function YAMLtoJSONPipeline() {
     <Pipeline>
       <Box title='YAMLの読み込み'>
         <div>YAMLを貼り付けてください</div>
-        <InputSingle onChange={setInput}></InputSingle>
+        <InputSingle label="入力YAML" value={input} onChange={setInput} />
+        {error && <ErrorMessage>{error}</ErrorMessage>}
       </Box>
       <Box title="フォーマット">
         <IndentRadioMenu
-          onChangeIndent={(indent) => setIndent(indent)}></IndentRadioMenu>
+          onChangeIndent={setIndent}></IndentRadioMenu>
       </Box>
       <Box title='JSONの出力'>
-        <InputSingle height='250px' key={`${input}-${indentRevision}`} defaultValue={output} onChange={() => {}}></InputSingle>
+        <InputSingle label="JSONの出力" height="250px" value={output} />
       </Box>
     </Pipeline>
   );

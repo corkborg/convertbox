@@ -33,7 +33,7 @@ export default function ConvertEPipeline() {
       <Box title='入力'>
         <div>指数表記の数値を入力してください。</div>
         <div>
-          <MultilineInput onChange={changeHandler} />
+          <MultilineInput label="指数表記の数値" onChange={changeHandler} />
         </div>
       </Box>
       <Box title='変換結果'>

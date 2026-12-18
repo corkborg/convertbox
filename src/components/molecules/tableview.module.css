@@ -1,14 +1,25 @@
-
 .download-button {
-  text-decoration:underline;
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
   cursor: pointer;
+}
+
+.download-button:focus-visible {
+  outline: 2px solid #767676;
+  outline-offset: 2px;
 }
 
 .download-menu {
   display: flex;
-  justify-content: left;
+  align-items: flex-start;
   gap: 20px;
   font-size: 10px;
   font-weight: bold;
-  color: rgba(0, 0, 0, 0.3)
+  color: rgba(0, 0, 0, 0.3);
 }

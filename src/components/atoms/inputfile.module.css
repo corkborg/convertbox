@@ -11,6 +11,14 @@
   border-width: 2px;
 }
 
+.label:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .input {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }

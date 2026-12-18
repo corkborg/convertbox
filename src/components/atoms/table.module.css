@@ -24,6 +24,25 @@
   text-wrap: nowrap;
 }
 
+.cellButton {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cellButton:hover {
+  text-decoration: underline;
+}
+
+.cellButton:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .td-limited {
   max-width: 500px;
   text-overflow: ellipsis;

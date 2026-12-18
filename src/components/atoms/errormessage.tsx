@@ -7,7 +7,7 @@ type Props = {
 
 export default function ErrorMessage({children}: Props) {  
   return (
-    <div className={styles['error-message']}>
+    <div role="alert" className={styles['error-message']}>
       {children}
     </div>
   );

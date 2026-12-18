@@ -1,21 +1,16 @@
-import { CSSProperties } from "react"
-
 type Props = {
-  onChange: (value: string) => void,
-  defaultValue?: string,
-  height?: string
+  label: string,
+  value: string,
+  onChange?: (value: string) => void,
+  height?: string,
 }
 
-export default function InputSingle({onChange, defaultValue, height}: Props) {
-  const style: CSSProperties = {
-    width: '100%',
-    margin: '10px 0',
-    padding: '10px',
-  }
-  style['height'] = height
-
+export default function InputSingle({label, value, onChange, height}: Props) {
   return <textarea
-    defaultValue={defaultValue}
-    style={style}
-    onChange={e => onChange(e.target.value)} />
+    aria-label={label}
+    value={value}
+    readOnly={!onChange}
+    style={{width: '100%', margin: '10px 0', padding: '10px', height}}
+    onChange={onChange && (event => onChange(event.target.value))}
+  />;
 }

@@ -4,22 +4,19 @@ import InputSingle from "../atoms/inputSingle";
 import Box from "../organisms/box";
 import Pipeline from "./pipeline";
 import yaml from 'yaml'
+import ErrorMessage from '../atoms/errormessage';
 
 export default function JSONtoYAMLPipeline() {
 
   const [input, setInput] = useState('');
 
-  let output = ''
-  if(input) {
+  let output = "";
+  let error = "";
+  if (input) {
     try {
-      const obj = yaml.parse(input)
-      output = yaml.stringify(obj)
-    } catch(e) {
-      if (e instanceof Error) {
-        output = e.message
-      } else {
-        output = "UNKNOWN ERROR"
-      }
+      output = yaml.stringify(yaml.parse(input));
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : String(cause);
     }
   }
 
@@ -30,14 +27,11 @@ export default function JSONtoYAMLPipeline() {
           JSONを貼り付けてください<br/>
           YAML混じりのJSONも読み込むことができます。
         </div>
-        <InputSingle onChange={setInput}></InputSingle>
+        <InputSingle label="入力JSON" value={input} onChange={setInput} />
+        {error && <ErrorMessage>{error}</ErrorMessage>}
       </Box>
       <Box title='YAMLの出力'>
-        <InputSingle
-          height='250px'
-          key={input}
-          defaultValue={output}
-          onChange={() => {}}></InputSingle>
+        <InputSingle label="YAMLの出力" height="250px" value={output} />
       </Box>
     </Pipeline>
   );

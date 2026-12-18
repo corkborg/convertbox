@@ -20,13 +20,11 @@ export default function NumberToKanjiUnitPipeline() {
   const output1 = pipe1.map(value => {
     const trimedValue = value.trim()
     if(trimedValue == '') return [''];
-    const cleanedValue = trimedValue.replace(/,/g, '') // カンマを削除
-
-    const converted = convertToKanjiUnit(cleanedValue);
+    const converted = convertToKanjiUnit(trimedValue);
     if(converted != null) {
       return [converted];
     } else {
-      return ['error'];
+      return ['無効な数値、または対応範囲外です'];
     }
   })
 
@@ -35,7 +33,7 @@ export default function NumberToKanjiUnitPipeline() {
       <Box title='入力'>
         <div>数値を入力してください。</div>
         <div>
-          <MultilineInput onChange={changeHandler} />
+          <MultilineInput label="数値" onChange={changeHandler} />
         </div>
       </Box>
       <Box title='変換結果'>

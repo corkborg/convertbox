@@ -1,70 +1,55 @@
 "use client"
-import { useState } from 'react'
-import styles from './indent-radiomenu.module.css'
+import { useId, useState } from 'react';
+import styles from './indent-radiomenu.module.css';
 
-const formatMenu = [
-  {id: "twospace", name: "2スペース"},
-  {id: "fourspace", name: "4スペース"},
-  {id: "tab", name: "タブ"},
-  {id: "other", name: "その他"},
-]
-const formatEntities: {[id:string]: string} = {
-  "twospace": '  ',
-  "fourspace": '    ',
-  'tab': '\t'
-}
+const options = [
+  { id: 'twospace', label: '2スペース', indent: '  ' },
+  { id: 'fourspace', label: '4スペース', indent: '    ' },
+  { id: 'tab', label: 'タブ', indent: '\t' },
+];
 
 type Props = {
-  onChangeIndent: (indent: string) => void
+  onChangeIndent: (indent: string) => void,
 }
 
 export default function IndentRadioMenu({onChangeIndent}: Props) {
+  const group = useId();
+  const [selected, setSelected] = useState(options[0].id);
+  const [custom, setCustom] = useState('');
 
-    const [selected, setSelected] = useState(formatMenu[0].id)
+  const select = (id: string, indent: string) => {
+    setSelected(id);
+    onChangeIndent(indent);
+  };
 
-    const normalChangeHandler = (id: string) => {
-      setSelected(id)
-      const i = formatEntities[id]
-      onChangeIndent(i)
-    }
+  const customIndent = (value: string) => value.replace(/\\t/g, '\t');
 
-    const otherChangHandler = (id: string) => {
-      setSelected(id)
-    }
-
-    const otherChangIndentHandler = (indent: string) => {
-      onChangeIndent(eval(`"${indent}"`))
-    }
-
-    const menuComponent = formatMenu.map(record => {
-      if(record.id == 'other') {
-        return [
-          <div style={{width: '100%'}} key="other-indent"></div>,
-          <div className={styles.menu} key={record.id}>
-          <label>
-            <input
-              type="radio"
-              checked={selected == record.id}
-              onChange={() => otherChangHandler(record.id)}/>
-            {record.name}
-          </label>
-          <span style={{marginLeft: '10px'}}>
-            <input type="text" onChange={(e) => otherChangIndentHandler(e.target.value)}></input>
-          </span>
-        </div>]
-      }
-      return <div className={styles.menu} key={record.id}>
-        <label>
-          <input
-            type="radio"
-            checked={selected == record.id}
-            onChange={() => normalChangeHandler(record.id)}/>
-          {record.name}
+  return (
+    <div className={styles.main} role="radiogroup" aria-label="インデント">
+      {options.map(({id, label, indent}) => (
+        <label key={id} className={styles.menu}>
+          <input type="radio" name={group} checked={selected === id} onChange={() => select(id, indent)} />
+          {label}
         </label>
+      ))}
+      <div style={{width: '100%'}} />
+      <div className={styles.menu}>
+        <label>
+          <input type="radio" name={group} checked={selected === 'other'} onChange={() => select('other', customIndent(custom))} />
+          その他
+        </label>
+        <input
+          aria-label="カスタムインデント"
+          style={{marginLeft: '10px'}}
+          type="text"
+          value={custom}
+          onChange={event => {
+            const value = event.target.value;
+            setCustom(value);
+            select('other', customIndent(value));
+          }}
+        />
       </div>
-    })
-
-    return <div className={styles.main}>
-      {menuComponent}
     </div>
-  }
+  );
+}

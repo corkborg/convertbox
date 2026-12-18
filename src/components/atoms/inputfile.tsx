@@ -10,6 +10,7 @@ export default function InputFile({onInputFile}: Props) {
     const files = event.currentTarget.files;
     if (!files || files?.length === 0) return;
     const file = files[0];
+    event.currentTarget.value = '';
     onInputFile(file);
   }
   return <label className={styles.label}>

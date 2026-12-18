@@ -1,13 +1,10 @@
 
 
-import { ChangeEvent, MouseEventHandler, ReactNode } from "react";
+import type { ComponentPropsWithoutRef } from "react";
 import styles from './button.module.css'
 
-type Props = {
-  children: ReactNode
-  onClick: MouseEventHandler<HTMLButtonElement>
-}
+type Props = Omit<ComponentPropsWithoutRef<'button'>, 'className'>;
 
-export default function Button({onClick, children}: Props) {
-  return <button className={styles.button} type='button' onClick={onClick}>{children}</button>
+export default function Button({type = 'button', ...props}: Props) {
+  return <button className={styles.button} type={type} {...props} />
 }

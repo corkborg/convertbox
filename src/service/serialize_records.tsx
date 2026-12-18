@@ -1,11 +1,19 @@
+type Cell = string | number | null;
 
-
-export function serializeCSV(records: any[][]) {
-  const recordsText = records.map(record => record.join(',')).join('\n')
-  return recordsText
+function serialize(records: Cell[][], delimiter: ',' | '\t') {
+  return records.map(record => record.map(value => {
+    const text = value === null ? '' : String(value);
+    if (text.includes(delimiter) || /["\r\n]/.test(text)) {
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+    return text;
+  }).join(delimiter)).join('\n');
 }
 
-export function serializeTSV(records: any[][]) {
-  const recordsText = records.map(record => record.join('\t')).join('\n')
-  return recordsText
+export function serializeCSV(records: Cell[][]) {
+  return serialize(records, ',');
+}
+
+export function serializeTSV(records: Cell[][]) {
+  return serialize(records, '\t');
 }
